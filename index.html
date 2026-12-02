@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berkeley Medical Journal</title>
+<link rel="icon" href="img/skull.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: tabbed site. Each tab opens on a deep-navy band (drifting DNA and molecules on Home) that waves into
+   light, rounded content. Garamond headings echo the logo; a rounded sans keeps it friendly. */
+:root {
+  --navy: #081433;
+  --navy-2: #102457;
+  --ink: #0d1a3a;
+  --muted: #56627d;
+  --paper: #f3f6fc;
+  --card: #ffffff;
+  --blue: #2f62c9;
+  --sky: #8db6f7;
+  --pale: #e4ecfb;
+  --on-dark: #eaf0fb;
+  --on-dark-muted: #a9b8d6;
+  --serif: "EB Garamond", "Adobe Garamond Pro", Garamond, Georgia, serif;
+  --sans: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --shadow: 0 1px 2px rgba(13, 26, 58, .04), 0 12px 32px rgba(13, 26, 58, .07);
+  --shadow-lg: 0 2px 4px rgba(13,26,58,.05), 0 22px 48px rgba(13,26,58,.12);
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 18px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+a { color: inherit; }
+img { max-width: 100%; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--sky); outline-offset: 4px; border-radius: 8px; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; margin: 0; text-wrap: balance; line-height: 1.12; }
+p { margin: 0; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 28px; }
+.eyebrow { font-size: 14px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--blue); }
+.band .eyebrow { color: var(--sky); }
+
+/* Nav */
+nav.top { position: sticky; top: 0; z-index: 30; background: rgba(8, 20, 51, 0.95); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: var(--on-dark); border-bottom: 1px solid rgba(141,182,247,.12); }
+nav.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; min-height: 70px; padding-top: 10px; padding-bottom: 10px; }
+.brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+.brand img { height: 40px; width: auto; }
+.wm { font-family: var(--serif); display: flex; flex-direction: column; line-height: .95; color: var(--on-dark); }
+.wm b { font-weight: 600; font-size: 25px; letter-spacing: -0.005em; }
+.wm small { font-weight: 400; font-size: 16px; letter-spacing: -0.01em; margin-top: 1px; }
+.navright { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.tabs { list-style: none; margin: 0; padding: 4px; display: flex; gap: 2px; flex-wrap: wrap; background: rgba(255,255,255,.05); border-radius: 999px; }
+.tabs a { display: block; text-decoration: none; font-size: 15px; font-weight: 500; color: var(--on-dark-muted); padding: 8px 15px; border-radius: 999px; transition: color .2s, background .2s; white-space: nowrap; }
+.tabs a:hover { color: var(--on-dark); }
+.tabs a[aria-current="page"] { background: var(--on-dark); color: var(--navy); }
+.joinbtn { text-decoration: none; font-size: 15px; font-weight: 600; color: #fff; background: var(--blue); padding: 10px 20px; border-radius: 999px; white-space: nowrap; transition: background .2s; }
+.joinbtn:hover { background: #3c72e0; }
+.joinbtn[aria-current="page"] { background: var(--on-dark); color: var(--navy); }
+
+/* Views */
+.view { display: none; }
+.view.active { display: block; }
+@media (prefers-reduced-motion: no-preference) {
+  .view.active .reveal { animation: rise .8s cubic-bezier(.2,.7,.2,1) both; }
+  .view.active .reveal:nth-child(2) { animation-delay: .08s; }
+  .view.active .reveal:nth-child(3) { animation-delay: .16s; }
+  .view.active .reveal:nth-child(4) { animation-delay: .24s; }
+  .view.active .reveal:nth-child(5) { animation-delay: .32s; }
+  .view.active .reveal:nth-child(6) { animation-delay: .4s; }
+  @keyframes rise { from { opacity: .55; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+}
+
+/* Dark bands */
+.band {
+  position: relative; overflow: hidden; color: var(--on-dark);
+  background:
+    radial-gradient(ellipse 55% 65% at 50% 18%, rgba(56, 108, 214, 0.45), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 8% 95%, rgba(70, 120, 220, 0.2), transparent 70%),
+    radial-gradient(ellipse 40% 50% at 92% 70%, rgba(110, 160, 245, 0.15), transparent 70%),
+    linear-gradient(180deg, var(--navy) 0%, var(--navy-2) 100%);
+}
+.band > .wrap { position: relative; z-index: 2; }
+.wave { position: absolute; left: 0; right: 0; bottom: -1px; width: 100%; height: 80px; display: block; z-index: 3; }
+.wave path { fill: var(--paper); }
+#field { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; opacity: .75; }
+
+/* Home hero */
+.hero { padding: 84px 0 170px; text-align: center; }
+.lockup { display: inline-flex; align-items: center; gap: clamp(20px, 3.6vw, 48px); }
+.figure { width: clamp(180px, 25vw, 310px); }
+.figure img { width: 100%; height: auto; display: block; filter: drop-shadow(0 0 40px rgba(120, 165, 245, 0.3)); }
+.lockup .name { font-family: var(--serif); text-align: left; display: flex; flex-direction: column; line-height: .9; }
+.lockup .name b { font-weight: 600; font-size: clamp(60px, 10vw, 132px); letter-spacing: -0.01em; }
+.lockup .name span { font-weight: 400; font-size: clamp(34px, 5.6vw, 74px); letter-spacing: -0.015em; margin-top: .08em; }
+.rule-line { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 64px auto 0; max-width: 520px; color: var(--on-dark-muted); font-size: 13px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase; }
+.rule-line::before, .rule-line::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(141,182,247,.5)); }
+.rule-line::after { background: linear-gradient(90deg, rgba(141,182,247,.5), transparent); }
+.hero h1 { font-family: var(--sans); font-weight: 500; font-size: clamp(28px, 3.6vw, 44px); letter-spacing: -0.025em; line-height: 1.2; margin: 28px auto 0; max-width: 24ch; }
+.hero h1 em { font-family: var(--serif); font-style: italic; font-weight: 400; font-size: 1.14em; letter-spacing: 0; color: var(--sky); }
+.hero .sub { color: var(--on-dark-muted); font-size: 18px; max-width: 32em; margin: 18px auto 0; }
+.cta-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 34px; }
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 26px; border-radius: 999px; font-weight: 600; font-size: 16px; text-decoration: none; transition: transform .2s ease, background .2s ease; border: 0; cursor: pointer; font-family: inherit; }
+.btn:hover { transform: translateY(-2px); }
+.btn.primary { background: #fff; color: var(--navy); }
+.btn.ghost { color: var(--on-dark); background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+.btn.ghost:hover { background: rgba(255,255,255,.14); }
+.btn.blue { background: var(--blue); color: #fff; }
+.btn.outline { color: var(--blue); box-shadow: inset 0 0 0 1.5px var(--blue); background: transparent; }
+.chips { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 44px; }
+.chips span { font-size: 14px; font-weight: 500; color: var(--on-dark); padding: 7px 16px; border-radius: 999px; background: rgba(141, 182, 247, 0.12); box-shadow: inset 0 0 0 1px rgba(141, 182, 247, 0.25); }
+
+/* Page headers */
+.page-head { padding: 72px 0 130px; }
+.page-head h1 { font-size: clamp(44px, 6.6vw, 78px); margin-top: 12px; max-width: 15ch; }
+.page-head h1 em { font-style: italic; font-weight: 400; color: var(--sky); }
+.page-head p { color: var(--on-dark-muted); font-size: 20px; max-width: 36em; margin-top: 18px; }
+.page-head .ghost-skull { position: absolute; right: max(2vw, calc(50% - 600px)); top: 50%; transform: translateY(-58%); width: clamp(160px, 22vw, 280px); opacity: .1; z-index: 1; }
+
+section { padding: 88px 0; }
+section.tight { padding-top: 24px; }
+section.flush { padding-top: 0; }
+section.white { background: #fff; }
+.head { max-width: 760px; margin-bottom: 40px; }
+.head h2 { font-size: clamp(34px, 4.4vw, 50px); margin-top: 10px; }
+.head p { color: var(--muted); margin-top: 12px; font-size: 19px; }
+.head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin-bottom: 40px; }
+.head-row .head { margin-bottom: 0; }
+.textlink { color: var(--blue); font-weight: 600; text-decoration: none; font-size: 16px; }
+.textlink:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* Home: latest issue feature */
+.feature { display: grid; grid-template-columns: 360px 1fr; gap: 56px; align-items: center; background: var(--card); border-radius: 32px; padding: 44px; box-shadow: var(--shadow); }
+.cover { display: block; border-radius: 6px; overflow: hidden; box-shadow: 0 2px 6px rgba(13,26,58,.12), 0 24px 50px rgba(13,26,58,.22); transform: rotate(-2deg); transition: transform .3s ease; background: #fff; }
+.cover:hover { transform: rotate(0) translateY(-4px); }
+.cover img { display: block; width: 100%; height: auto; }
+.feature h2 { font-size: clamp(34px, 4vw, 48px); margin: 8px 0 18px; }
+.toc { list-style: none; margin: 0 0 28px; padding: 0; display: grid; gap: 2px; }
+.toc a { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: baseline; text-decoration: none; padding: 12px 14px; border-radius: 14px; transition: background .2s; }
+.toc a:hover { background: var(--paper); }
+.toc .pg { font-family: var(--serif); font-style: italic; color: var(--blue); font-size: 18px; font-variant-numeric: tabular-nums; }
+.toc b { display: block; font-family: var(--serif); font-weight: 600; font-size: 21px; line-height: 1.25; }
+.toc small { display: block; color: var(--muted); font-size: 15px; margin-top: 2px; }
+
+.explore { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.tile { display: flex; flex-direction: column; gap: 8px; text-decoration: none; background: var(--card); border-radius: 24px; padding: 30px; box-shadow: var(--shadow); transition: transform .25s ease, box-shadow .25s ease; }
+.tile:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.tile svg.art { width: 64px; height: 64px; margin-bottom: 14px; }
+.tile h3 { font-size: 29px; }
+.tile p { color: var(--muted); font-size: 17px; }
+.tile .go { font-weight: 600; color: var(--blue); font-size: 15px; margin-top: 6px; }
+
+.photo-band { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0; border-radius: 32px; overflow: hidden; background: var(--navy); color: var(--on-dark); box-shadow: var(--shadow); }
+.photo-band img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 360px; }
+.photo-band .txt { padding: 52px 48px; display: flex; flex-direction: column; justify-content: center; gap: 14px; background: radial-gradient(ellipse 80% 80% at 100% 0%, rgba(70,125,230,.45), transparent 70%), linear-gradient(135deg, var(--navy), var(--navy-2)); }
+.photo-band h3 { font-size: clamp(30px, 3.4vw, 42px); }
+.photo-band p { color: var(--on-dark-muted); }
+.photo-band .btn { align-self: flex-start; margin-top: 8px; }
+
+/* About */
+.about { display: grid; grid-template-columns: 1.1fr 1fr; gap: 64px; align-items: start; }
+.about .lead { font-family: var(--serif); font-size: 29px; line-height: 1.4; }
+.about .lead + p { color: var(--muted); margin-top: 20px; }
+.aims { display: grid; gap: 16px; }
+.aim { background: var(--card); border-radius: 22px; padding: 26px 28px; box-shadow: var(--shadow); display: grid; grid-template-columns: 52px 1fr; gap: 18px; align-items: start; }
+.badge { width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(135deg, #e7eefc, #d6e3fb); color: var(--blue); display: grid; place-items: center; }
+.badge svg { width: 26px; height: 26px; }
+.aim h3 { font-size: 25px; }
+.aim p { color: var(--muted); margin-top: 4px; font-size: 17px; }
+.about-photo { margin: 0; border-radius: 28px; overflow: hidden; box-shadow: var(--shadow); }
+.about-photo img { display: block; width: 100%; height: auto; max-height: 520px; object-fit: cover; object-position: center 8%; }
+.decal-top .img { max-width: 440px; justify-self: center; }
+.gallery { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 18px; }
+.gallery figure { margin: 0; border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); background: #dfe6f3; }
+.gallery img { width: 100%; height: 100%; object-fit: cover; display: block; aspect-ratio: 3 / 4; }
+.gallery figure.wide img { aspect-ratio: auto; height: 100%; }
+.timeline { position: relative; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.timeline::before { content: ""; position: absolute; left: 6%; right: 6%; top: 27px; height: 2px; background: repeating-linear-gradient(90deg, var(--sky) 0 8px, transparent 8px 16px); }
+.tl { position: relative; text-align: center; padding: 0 10px; }
+.tl .dot { width: 56px; height: 56px; margin: 0 auto 18px; border-radius: 50%; background: var(--card); box-shadow: var(--shadow), inset 0 0 0 2px var(--sky); display: grid; place-items: center; font-family: var(--serif); font-weight: 600; color: var(--blue); font-size: 16px; }
+.tl .dot.now { background: var(--blue); color: #fff; box-shadow: 0 0 0 8px rgba(47, 98, 201, .14); }
+.tl h3 { font-size: 25px; }
+.tl p { color: var(--muted); font-size: 16px; margin-top: 6px; max-width: 28ch; margin-left: auto; margin-right: auto; }
+
+/* Team */
+.eics { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.eic { display: flex; align-items: center; gap: 24px; background: var(--card); border-radius: 28px; padding: 30px 32px; box-shadow: var(--shadow); }
+.avatar { flex: none; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; font-family: var(--serif); font-weight: 600; font-size: 24px; color: #fff; background: linear-gradient(135deg, #2f62c9, #102457); box-shadow: inset 0 0 0 2px rgba(255,255,255,.15); }
+.eic .avatar { width: 88px; height: 88px; font-size: 34px; }
+.eic h3 { font-size: 32px; }
+.eic .role { color: var(--blue); font-weight: 600; font-size: 14px; letter-spacing: .1em; text-transform: uppercase; }
+.people { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.person { display: flex; align-items: center; gap: 16px; background: var(--card); border-radius: 20px; padding: 18px 20px; box-shadow: var(--shadow); }
+.person h3 { font-size: 22px; line-height: 1.2; }
+.person p { color: var(--muted); font-size: 15px; }
+.person p b { color: var(--ink); font-weight: 600; }
+.person:nth-child(4n+2) .avatar { background: linear-gradient(135deg, #4b7fe0, #1a3a86); }
+.person:nth-child(4n+3) .avatar { background: linear-gradient(135deg, #6f98e8, #2f62c9); }
+.person:nth-child(4n) .avatar { background: linear-gradient(135deg, #22489e, #081433); }
+.writers { display: flex; flex-wrap: wrap; gap: 12px; }
+.writers span { font-family: var(--serif); font-size: 22px; padding: 10px 22px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow); }
+
+/* Issues */
+.issue-grid { display: grid; gap: 28px; }
+.issue { display: grid; grid-template-columns: 250px 1fr; gap: 44px; align-items: start; background: var(--card); border-radius: 30px; padding: 36px; box-shadow: var(--shadow); }
+.issue .cover { transform: none; }
+.issue .cover:hover { transform: translateY(-4px); }
+.issue h2 { font-size: clamp(30px, 3.4vw, 40px); }
+.issue .meta { color: var(--muted); font-size: 15px; margin: 4px 0 14px; }
+.issue .toc { margin-bottom: 18px; }
+.issue .toc b { font-size: 20px; }
+.latest-pill { display: inline-block; font-size: 13px; font-weight: 600; color: #fff; background: var(--blue); padding: 4px 12px; border-radius: 999px; margin-bottom: 10px; }
+
+/* Blog */
+.blog-intro { display: grid; grid-template-columns: 1fr 1fr; gap: 0; border-radius: 30px; overflow: hidden; background: var(--card); box-shadow: var(--shadow); margin-bottom: 56px; }
+.blog-intro img { width: 100%; height: 100%; object-fit: cover; display: block; min-height: 320px; }
+.blog-intro .txt { padding: 44px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+.blog-intro h2 { font-size: clamp(30px, 3.4vw, 40px); }
+.blog-intro p { color: var(--muted); }
+.filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+.filters button { font-family: inherit; font-size: 15px; font-weight: 500; border: 0; cursor: pointer; padding: 8px 16px; border-radius: 999px; background: var(--card); color: var(--muted); box-shadow: var(--shadow); }
+.filters button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.post { display: flex; flex-direction: column; text-decoration: none; background: var(--card); border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); transition: transform .25s ease, box-shadow .25s ease; }
+.post:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.post .thumb { aspect-ratio: 16 / 9; overflow: hidden; background: var(--navy); }
+.post .thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 42%; display: block; transition: transform .4s ease; }
+.post:hover .thumb img { transform: scale(1.04); }
+.post .body { padding: 22px 24px 26px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
+.post .tag { align-self: flex-start; font-size: 12.5px; font-weight: 600; color: var(--blue); background: var(--pale); padding: 4px 11px; border-radius: 999px; }
+.post h3 { font-size: 23px; line-height: 1.2; }
+.post p { color: var(--muted); font-size: 16px; }
+.post .from { margin-top: auto; padding-top: 6px; font-size: 14px; color: var(--muted); }
+
+/* DeCal */
+.decal-top { display: grid; grid-template-columns: 1.15fr 1fr; gap: 56px; align-items: center; }
+.decal-top .lead { font-family: var(--serif); font-size: 29px; line-height: 1.4; }
+.decal-top p.m { color: var(--muted); margin-top: 18px; }
+.decal-top .img { border-radius: 28px; overflow: hidden; box-shadow: var(--shadow-lg); }
+.decal-top .img img { display: block; width: 100%; height: auto; }
+.deliver { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.deliver .card { background: var(--card); border-radius: 26px; padding: 34px; box-shadow: var(--shadow); }
+.deliver .card h3 { font-size: 30px; margin: 14px 0 8px; }
+.deliver .card p { color: var(--muted); }
+.flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; background: #fff; border-radius: 28px; box-shadow: var(--shadow); overflow: hidden; }
+.step { padding: 34px 28px; position: relative; }
+.step + .step { border-left: 1px solid #e8edf6; }
+.step .n { font-family: var(--serif); font-style: italic; font-size: 52px; line-height: 1; color: transparent; -webkit-text-stroke: 1.2px var(--blue); }
+.step h3 { font-size: 26px; margin: 14px 0 6px; }
+.step p { color: var(--muted); font-size: 16px; }
+.step .bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: linear-gradient(90deg, var(--pale), var(--sky)); }
+.step:nth-child(2) .bar { background: linear-gradient(90deg, var(--sky), #5b8ce6); }
+.step:nth-child(3) .bar { background: linear-gradient(90deg, #5b8ce6, var(--blue)); }
+.step:nth-child(4) .bar { background: linear-gradient(90deg, var(--blue), var(--navy-2)); }
+
+/* Join */
+.join { display: grid; grid-template-columns: 1.15fr 1fr; gap: 28px; align-items: stretch; }
+.apply-card { border-radius: 28px; padding: 44px; background: var(--card); box-shadow: var(--shadow); }
+.apply-card h2 { font-size: clamp(32px, 3.8vw, 44px); }
+.apply-card .q { font-family: var(--serif); font-style: italic; font-size: 26px; color: var(--blue); margin-top: 10px; }
+.apply-card p.m { color: var(--muted); margin-top: 14px; }
+.perks { display: grid; gap: 12px; margin-top: 26px; }
+.perk { display: flex; gap: 14px; align-items: center; font-weight: 500; }
+.perk i { width: 30px; height: 30px; flex: none; border-radius: 50%; background: var(--pale); color: var(--blue); display: grid; place-items: center; font-style: normal; font-size: 15px; }
+.join-side { display: grid; gap: 14px; align-content: start; }
+.join-side .ph { border-radius: 24px; overflow: hidden; box-shadow: var(--shadow); }
+.join-side .ph img { display: block; width: 100%; height: 240px; object-fit: cover; object-position: center 35%; }
+.links { display: grid; gap: 12px; }
+.links a, .links div { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px 24px; border-radius: 20px; text-decoration: none; background: var(--card); box-shadow: var(--shadow); font-weight: 600; transition: transform .2s ease; }
+.links a:hover { transform: translateX(4px); }
+.links a.main { background: var(--blue); color: #fff; }
+.links small { font-size: 14px; font-weight: 400; color: var(--muted); text-align: right; }
+.links a.main small { color: rgba(255,255,255,.85); }
+
+footer { background: var(--navy); color: var(--on-dark-muted); }
+footer .wrap { display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; padding-top: 44px; padding-bottom: 52px; font-size: 15px; }
+footer img { height: 56px; width: auto; }
+footer nav { display: flex; gap: 18px; flex-wrap: wrap; }
+footer nav a { text-decoration: none; }
+footer nav a:hover { color: var(--on-dark); }
+
+@media (max-width: 1080px) {
+  nav.top .wrap { justify-content: center; }
+  .brand { margin-right: auto; }
+}
+@media (max-width: 960px) {
+  .explore, .posts { grid-template-columns: 1fr 1fr; }
+  .people { grid-template-columns: 1fr 1fr; }
+  .feature, .issue { grid-template-columns: 1fr; gap: 32px; padding: 30px; }
+  .feature .cover, .issue .cover { max-width: 260px; }
+  .about, .join, .decal-top, .photo-band, .blog-intro, .eics { grid-template-columns: 1fr; gap: 32px; }
+  .photo-band, .blog-intro { gap: 0; }
+  .photo-band img, .blog-intro img { max-height: 340px; min-height: 0; }
+  .flow { grid-template-columns: 1fr 1fr; }
+  .step:nth-child(3) { border-left: none; }
+  .step:nth-child(n+3) { border-top: 1px solid #e8edf6; }
+  .gallery { grid-template-columns: 1fr 1fr; }
+  .gallery figure.wide { grid-column: 1 / -1; }
+  section { padding: 64px 0; }
+}
+@media (max-width: 640px) {
+  .explore, .posts, .people, .deliver { grid-template-columns: 1fr; }
+  .timeline { grid-template-columns: 1fr; gap: 28px; }
+  .timeline::before { display: none; }
+  .flow { grid-template-columns: 1fr; }
+  .step + .step { border-left: none; border-top: 1px solid #e8edf6; }
+  .lockup { flex-direction: column; gap: 24px; }
+  .lockup .name { text-align: center; align-items: center; }
+  .wrap { padding: 0 18px; }
+  .tabs a { padding: 7px 11px; font-size: 14px; }
+  .apply-card, .feature, .issue, .blog-intro .txt, .photo-band .txt { padding: 26px 22px; }
+  .eic { padding: 22px; gap: 16px; }
+  .eic .avatar { width: 64px; height: 64px; font-size: 26px; }
+  .page-head .ghost-skull { display: none; }
+}
+</style>
+</head>
+<body>
+
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#home" aria-label="Berkeley Medical Journal, home"><img src="img/skull.svg" alt=""><span class="wm" aria-hidden="true"><b>Berkeley</b><small>Medical Journal</small></span></a>
+    <div class="navright">
+      <ul class="tabs">
+        <li><a href="#about" data-tab="about">About</a></li>
+        <li><a href="#team" data-tab="team">Our team</a></li>
+        <li><a href="#issues" data-tab="issues">Issues</a></li>
+        <li><a href="#blog" data-tab="blog">Blog</a></li>
+        <li><a href="#decal" data-tab="decal">DeCal</a></li>
+      </ul>
+      <a class="joinbtn" href="#join" data-tab="join">Join us</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="view active" data-view="home">
+  <header class="band hero">
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="wrap">
+      <div class="lockup reveal" role="img" aria-label="Berkeley Medical Journal">
+        <div class="figure"><img src="img/skull.svg" alt=""></div>
+        <div class="name" aria-hidden="true"><b>Berkeley</b><span>Medical Journal</span></div>
+      </div>
+      <p class="rule-line reveal">UC Berkeley · Est. 1993</p>
+      <h1 class="reveal">Bringing the newest ideas in medicine <em>to the page.</em></h1>
+      <p class="sub reveal">A student-run medical journal where each semester our writers cover breakthroughs in research, public health and patient care.</p>
+      <div class="cta-row reveal">
+        <a class="btn primary" href="#issues">Read our issues</a>
+        <a class="btn ghost" href="#join">Join us →</a>
+      </div>
+    </div>
+    <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 46 C 240 84, 480 8, 720 36 S 1200 78, 1440 30 L 1440 80 L 0 80 Z"/></svg>
+  </header>
+
+  <section class="tight">
+    <div class="wrap">
+      <div class="feature">
+        <a class="cover" href="issues/bmj-fall-2025.pdf" target="_blank" rel="noopener"><img src="img/cover-fa25.jpg" alt="Cover of the Fall 2025 issue"></a>
+        <div>
+          <span class="eyebrow">Latest issue</span>
+          <h2>Fall 2025</h2>
+          <ul class="toc" id="home-toc"></ul>
+          <div class="cta-row" style="justify-content:flex-start;margin-top:0">
+            <a class="btn blue" href="issues/bmj-fall-2025.pdf" target="_blank" rel="noopener">Read the issue ↗</a>
+            <a class="btn outline" href="#issues">All issues</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="flush">
+    <div class="wrap">
+      <div class="explore">
+        <a class="tile" href="#team">
+          <svg class="art" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e4ecfb"/><circle cx="25" cy="27" r="6" fill="none" stroke="#2f62c9" stroke-width="2"/><path d="M14 46a11 11 0 0 1 22 0" fill="none" stroke="#2f62c9" stroke-width="2"/><circle cx="41" cy="25" r="5" fill="none" stroke="#8db6f7" stroke-width="2"/><path d="M36 40a9 9 0 0 1 15 6" fill="none" stroke="#8db6f7" stroke-width="2"/></svg>
+          <h3>Our team</h3>
+          <p>Meet our editors-in-chief, editors and writers.</p>
+          <span class="go">Meet the team →</span>
+        </a>
+        <a class="tile" href="#blog">
+          <svg class="art" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e4ecfb"/><path d="M12 36 H22 L26 26 L31 44 L36 18 L40 36 H52" fill="none" stroke="#2f62c9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <h3>Blog</h3>
+          <p>Short reads on recent medical innovations.</p>
+          <span class="go">Start reading →</span>
+        </a>
+        <a class="tile" href="#decal">
+          <svg class="art" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" fill="#e4ecfb"/><g fill="none" stroke="#2f62c9" stroke-width="2"><polygon points="28,18 37,23 37,33 28,38 19,33 19,23"/><polygon points="37,33 46,38 46,48 37,53 28,48 28,38" stroke="#8db6f7"/></g></svg>
+          <h3>The DeCal</h3>
+          <p>Learn to write about science and get published.</p>
+          <span class="go">About the course →</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="flush">
+    <div class="wrap">
+      <div class="photo-band">
+        <img src="img/tabling-1.jpg" alt="BMJ members tabling on Sproul Plaza with Oski" style="object-position:center 30%">
+        <div class="txt">
+          <span class="eyebrow" style="color:var(--sky)">Call for applicants</span>
+          <h3>Write, research and get published</h3>
+          <p>No experience required, and all majors are welcome. Come find us on Sproul or apply online.</p>
+          <a class="btn primary" href="#join">Join us →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ABOUT -->
+<div class="view" data-view="about">
+  <header class="band page-head">
+    <img class="ghost-skull" src="img/skull.svg" alt="">
+    <div class="wrap">
+      <span class="eyebrow reveal">About us</span>
+      <h1 class="reveal">A home for students who love <em>medicine</em> and writing</h1>
+      <p class="reveal">We're a student-run, ASUC-sponsored journal and DeCal at UC Berkeley.</p>
+    </div>
+    <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 300 80, 560 6, 860 34 S 1260 76, 1440 26 L 1440 80 L 0 80 Z"/></svg>
+  </header>
+  <section>
+    <div class="wrap about">
+      <div>
+        <p class="lead">Berkeley Medical Journal is a club and DeCal for undergraduates who want to explore and explain what's new in medicine.</p>
+        <p>Each semester we publish original articles by UC Berkeley students on cutting-edge medical innovations, public health issues and biomedical research in the Bay Area, alongside weekly blog posts on our website.</p>
+      </div>
+      <div class="aims">
+        <div class="aim">
+          <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h8M8 11h6"/></svg></span>
+          <div><h3>Publish work that matters</h3><p>Put exemplary articles in front of the student body and the wider academic community.</p></div>
+        </div>
+        <div class="aim">
+          <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5 9-5z"/><path d="M7 10.5V15c0 1.7 2.2 3 5 3s5-1.3 5-3v-4.5"/></svg></span>
+          <div><h3>Train science communicators</h3><p>Guide students as they become confident science journalists and writers.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="flush">
+    <div class="wrap">
+      <figure class="about-photo"><img src="img/desk-sp23.jpg" alt="A printed copy of the Spring 2023 issue"></figure>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">Our story</span><h2>More than thirty years of student science writing</h2></div>
+      <div class="timeline">
+        <div class="tl"><div class="dot">1993</div><h3>Founded as <i>ISSUES</i></h3><p>Started as an ASUC-sponsored student publication.</p></div>
+        <div class="tl"><div class="dot">BMJ</div><h3>Berkeley Medical Journal</h3><p>Grew into a club and a DeCal course that trains new writers.</p></div>
+        <div class="tl"><div class="dot now">Now</div><h3>A new issue every semester</h3><p>Plus weekly blog posts on recent medical innovations.</p></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- TEAM -->
+<div class="view" data-view="team">
+  <header class="band page-head">
+    <img class="ghost-skull" src="img/skull.svg" alt="">
+    <div class="wrap">
+      <span class="eyebrow reveal">Our team</span>
+      <h1 class="reveal">The people behind <em>the page</em></h1>
+      <p class="reveal">Meet the editors and writers who bring each issue of the journal together.</p>
+    </div>
+    <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 C 320 6, 640 80, 960 40 S 1300 10, 1440 36 L 1440 80 L 0 80 Z"/></svg>
+  </header>
+  <section>
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">Leadership</span><h2>Editors-in-Chief</h2></div>
+      <div class="eics" id="eics"></div>
+    </div>
+  </section>
+  <section class="flush">
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">Editorial board</span><h2>Editors</h2></div>
+      <div class="people" id="editors"></div>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">This semester</span><h2>Writers</h2></div>
+      <div class="people" id="writers"></div>
+    </div>
+  </section>
+</div>
+
+<!-- ISSUES -->
+<div class="view" data-view="issues">
+  <header class="band page-head">
+    <img class="ghost-skull" src="img/skull.svg" alt="">
+    <div class="wrap">
+      <span class="eyebrow reveal">Issues</span>
+      <h1 class="reveal">Every issue, <em>cover to cover</em></h1>
+      <p class="reveal">Read our past editions in full. Click any article to jump straight to it.</p>
+    </div>
+    <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34 C 260 76, 620 4, 900 38 S 1280 70, 1440 40 L 1440 80 L 0 80 Z"/></svg>
+  </header>
+  <section>
+    <div class="wrap">
+      <div class="issue-grid" id="issue-list"></div>
+    </div>
+  </section>
+</div>
+
+<!-- BLOG -->
+<div class="view" data-view="blog">
+  <header class="band page-head">
+    <img class="ghost-skull" src="img/skull.svg" alt="">
+    <div class="wrap">
+      <span class="eyebrow reveal">Blog</span>
+      <h1 class="reveal">Medicine, <em>this week</em></h1>
+      <p class="reveal">Short reads from our writers on recent medical innovations, research and health policy.</p>
+    </div>
+    <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 50 C 280 10, 560 76, 840 40 S 1240 14, 1440 44 L 1440 80 L 0 80 Z"/></svg>
+  </header>
+  <section>
+    <div class="wrap">
+      <div class="blog-intro">
+        <img src="img/reading.jpg" alt="A reader with an open copy of the journal">
+        <div class="txt">
+          <span class="eyebrow">Weekly posts</span>
+          <h2>New posts every week</h2>
+          <p>Our blog brings you quick takes on the latest in medicine between issues. While new posts are on the way, explore articles from our archive below.</p>
+        </div>
+      </div>
+      <div class="head-row">
+        <div class="head"><span class="eyebrow">From the archive</span><h2>Recent articles</h2></div>
+      </div>
+      <div class="filters" id="filters" role="group" aria-label="Filter by issue"></div>
+      <div class="posts" id="posts"></div>
+    </div>
+  </section>
+</div>
+
+<!-- DECAL -->
+<div class="view" data-view="decal">
+  <header class="band page-head">
+    <img class="ghost-skull" src="img/skull.svg" alt="">
+    <div class="wrap">
+      <span class="eyebrow reveal">The DeCal</span>
+      <h1 class="reveal">Become a <em>science journalist</em></h1>
+      <p class="reveal">Our student-run course teaches you to report on medicine and science clearly, with the chance to be published in the journal.</p>
+    </div>
+    <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 C 300 80, 560 6, 860 34 S 1260 76, 1440 26 L 1440 80 L 0 80 Z"/></svg>
+  </header>
+  <section>
+    <div class="wrap decal-top">
+      <div>
+        <p class="lead">In the DeCal, you take on the role of a scientific journalist.</p>
+        <p class="m">You're paired with an editor from our team, choose your own topic, and write two pieces over the semester. The strongest work is published in that semester's issue of the Berkeley Medical Journal.</p>
+        <div class="cta-row" style="justify-content:flex-start">
+          <a class="btn blue" href="#join">Apply to the DeCal</a>
+          <a class="btn outline" href="https://decal.studentorg.berkeley.edu/">Berkeley DeCal site ↗</a>
+        </div>
+      </div>
+      <div class="img"><img src="img/mockup-sp24.jpg" alt="A printed copy of the Spring 2024 issue"></div>
+    </div>
+  </section>
+  <section class="flush">
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">What you'll write</span><h2>Two pieces, one semester</h2></div>
+      <div class="deliver">
+        <div class="card">
+          <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></span>
+          <h3>A short report</h3>
+          <p>A concise piece on a recent study or development, written so any reader can follow the science.</p>
+        </div>
+        <div class="card">
+          <span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2z"/><path d="M8 7h8M8 11h8M8 15h5"/></svg></span>
+          <h3>A feature article</h3>
+          <p>A longer, in-depth story on a topic you choose, from research breakthroughs to health policy.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section>
+    <div class="wrap">
+      <div class="head"><span class="eyebrow">From pitch to print</span><h2>How a story comes together</h2></div>
+      <div class="flow">
+        <div class="step"><span class="n">01</span><h3>Pitch</h3><p>Choose a topic in medicine or health that excites you.</p><span class="bar"></span></div>
+        <div class="step"><span class="n">02</span><h3>Draft</h3><p>Write your report and feature with your editor's guidance.</p><span class="bar"></span></div>
+        <div class="step"><span class="n">03</span><h3>Revise</h3><p>Sharpen the science and the story through rounds of feedback.</p><span class="bar"></span></div>
+        <div class="step"><span class="n">04</span><h3>Publish</h3><p>The strongest pieces appear in that semester's issue.</p><span class="bar"></span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- JOIN -->
+<div class="view" data-view="join">
+  <header class="band page-head">
+    <img class="ghost-skull" src="img/skull.svg" alt="">
+    <div class="wrap">
+      <span class="eyebrow reveal">Call for applicants</span>
+      <h1 class="reveal">Applications <em>are open</em></h1>
+      <p class="reveal">Write, research and get published in Berkeley's student-run medical journal.</p>
+    </div>
+    <svg class="wave" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true"><path d="M0 44 C 320 6, 640 80, 960 40 S 1300 10, 1440 36 L 1440 80 L 0 80 Z"/></svg>
+  </header>
+  <section>
+    <div class="wrap join">
+      <div class="apply-card">
+        <h2>Join Berkeley Medical Journal</h2>
+        <p class="q">Are you pre-med or pre-health?</p>
+        <p class="m">We're looking for curious students who want to write about medicine, research and health. You'll learn to report on science clearly and see your work in print.</p>
+        <div class="perks">
+          <div class="perk"><i>✓</i>No experience required</div>
+          <div class="perk"><i>✓</i>All majors welcome</div>
+          <div class="perk"><i>✓</i>One-on-one guidance from an editor</div>
+          <div class="perk"><i>✓</i>A chance to be published every semester</div>
+        </div>
+      </div>
+      <div class="join-side">
+        <div class="links">
+          <a class="main" href="https://www.instagram.com/bmjcal/">Apply now <small>Link in our Instagram bio ↗</small></a>
+          <a href="https://www.instagram.com/bmjcal/">Instagram <small>@bmjcal ↗</small></a>
+          <a href="https://decal.studentorg.berkeley.edu/">DeCal <small>decal.studentorg.berkeley.edu ↗</small></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <div class="wrap">
+    <img src="img/wordmark.png" alt="Berkeley Medical Journal">
+    <nav aria-label="Footer">
+      <a href="#about">About</a><a href="#team">Our team</a><a href="#issues">Issues</a><a href="#blog">Blog</a><a href="#decal">DeCal</a><a href="#join">Join us</a>
+    </nav>
+    <span>A student-run, ASUC-sponsored publication at UC Berkeley · Est. 1993</span>
+  </div>
+</footer>
+
+<script>
+/* ===================================================================
+   EDIT THE SITE'S CONTENT HERE
+   - Add a new issue: copy one block in ISSUES, put it at the TOP of the list.
+     Put the PDF in the "issues" folder and its cover image in "img".
+     "page" is the PDF page where each article starts.
+   - Add a blog post: add an entry to POSTS (newest first). Leave POSTS empty
+     to show articles from the issues instead.
+   - Update the team: edit EICS, EDITORS and WRITERS.
+   =================================================================== */
+var ISSUES = [
+  { id: 'fa25', title: 'Fall 2025', pdf: 'issues/bmj-fall-2025.pdf', cover: 'img/cover-fa25.jpg', articles: [
+    { title: 'What Eight-Year-Olds Can Teach Us About Thinking for Ourselves', sub: 'Learning to question, not just absorb', page: 3, tag: 'Education', by: 'Regina Lester' },
+    { title: 'Only a Love Hormone?', sub: 'Oxytocin and social selectivity', page: 6, by: 'Maria Rutkowska', tag: 'Research' },
+    { title: 'Legal Access vs. Real Access', sub: "Rwanda's hybrid abortion care model", page: 9, by: 'Disha Ram', tag: 'Health policy' },
+    { title: 'Ready, Aim, Fire', sub: 'The precision of AAV gene therapy in targeting NF1', page: 13, by: 'Fatima del Carmen Ramirez', tag: 'Research' }
+  ]},
+  { id: 'sp25', title: 'Spring 2025', pdf: 'issues/bmj-spring-2025.pdf', cover: 'img/cover-sp25.jpg', articles: [
+    { title: 'A Medicine for the Fear No Scan Can See', sub: 'Advancements in psychotherapy for anxiety treatment', page: 3, by: 'Sydney Perry', tag: 'Mental health' },
+    { title: 'More Than a Metaphor', sub: 'The heart-brain connection in congenital heart disease', page: 6, by: 'Samantha Low', tag: 'Research' },
+    { title: 'Target from Within: Rezpeg', sub: 'An emerging treatment for inflammatory skin conditions', page: 11, by: 'Magan Jiang', tag: 'Research' },
+    { title: 'Synthetic Hearts to Lip Fillers', sub: 'Re-imagining artificial organ growth technology', page: 14, by: 'Jiyou Lee', tag: 'Innovation' },
+    { title: 'Fat Cells to the Rescue', sub: 'How engineered adipocytes could suppress tumor progression', page: 18, by: 'Manahil Rehman', tag: 'Research' }
+  ]},
+  { id: 'fa24', title: 'Fall 2024', pdf: 'issues/bmj-fall-2024.pdf', cover: 'img/cover-fa24.jpg', articles: [
+    { title: 'Hidden Elements: Metal Concentrations in Tampons', sub: 'The cost of unregulated care across the US, UK and EU', page: 3, by: 'Pahel Tandel', tag: 'Health policy' },
+    { title: 'Mapping the Brain', sub: 'Using biomarkers to predict the genetic landscape of meningiomas', page: 6, by: 'Jaina Gandhi', tag: 'Research' },
+    { title: 'Metabolic Impairments in Mice with Obesity', sub: 'How liver cells fail fasting', page: 9, by: 'Mariam Aslai', tag: 'Research' },
+    { title: 'MDMA: Party Drug or Ground-Breaking Treatment?', sub: 'Turning ecstasy into therapy', page: 13, by: 'Justine Leparmentier', tag: 'Mental health' }
+  ]},
+  { id: 'sp24', title: 'Spring 2024', pdf: 'issues/bmj-spring-2024.pdf', cover: 'img/cover-sp24.jpg', articles: [
+    { title: 'Put Away Your Crossword Puzzles!', sub: 'Scientists edge closer to solutions for neurodegeneration', page: 3, by: 'Luiza Flynn', tag: 'Research' },
+    { title: 'Like Mother, Like Child', sub: 'How prenatal stress shapes trauma across generations', page: 6, by: 'Emilie Morales', tag: 'Public health' },
+    { title: 'Heat of the Matter', sub: "Body temperature's role in mental health", page: 9, by: 'Aria Kim', tag: 'Mental health' },
+    { title: 'Could You Imagine Sleeping for Only 4 Seconds?', sub: 'How chinstrap penguins sleep in seconds-long microsleeps', page: 13, by: 'Vivian Nguyen', tag: 'Research' },
+    { title: 'Got Pain?', sub: 'Bias in pain assessment and treatment of ethnic minorities', page: 16, by: 'Aria Kim', tag: 'Health policy' }
+  ]},
+  { id: 'sp23', title: 'Spring 2023', pdf: 'issues/bmj-spring-2023.pdf', cover: 'img/cover-sp23.jpg', articles: [
+    { title: 'A "Renaissance" in Research', sub: 'Can psychedelics be used to treat chronic pain?', page: 3, by: 'Melina Bindra', tag: 'Research' },
+    { title: 'A Viral Twist on Brain Tumor Research', sub: 'Using viral antigen responses to study glioma risk', page: 6, by: 'Riya Arul', tag: 'Research' },
+    { title: 'Have We Found the Fountain of Youth?', sub: 'Plasma dilution as a way to slow aging', page: 9, by: 'Nitya Sriram', tag: 'Research' },
+    { title: 'Watch Where You Swim', sub: 'Health risks to children from contaminated water', page: 12, by: 'Udaiyaa Bommudurai', tag: 'Public health' },
+    { title: "A Pathological Achilles' Heel", sub: 'How cancer immunotherapy can lead to autoimmune diabetes', page: 15, by: 'Yichen Zeng', tag: 'Research' }
+  ]}
+];
+
+var POSTS = [
+  /* { title: 'Post title', summary: 'One-sentence summary', tag: 'Research', date: 'Dec 1, 2026', author: 'Name', link: 'https://...', image: 'img/your-image.jpg' } */
+];
+
+var EICS = ['Irmak Atilgan', 'Emilie Morales'];
+var EDITORS = ['Jaina Gandhi', 'Azra Oten', 'Preranaa Balasubramanian', 'Samantha Low', 'Ricki Deng', 'Chloe', 'Anisha Shukla', 'Mia Fuentes', 'Zara Bilal Mohammad', 'Gina Lester', 'Disha Ram', 'Elissa Zhu'];
+var WRITERS = ['Rhea Gosain', 'Josiah Allen Hayag', 'Nina Krish', 'Jennifer Li', 'Daneilla G', 'Pajtshiab Yang', 'Anvee Sharma', 'Janelle Lopez-Pizarro', 'Khushi Mehta', 'Tyler Wang', 'Prahalad Srinivasan', 'Alysa Tran'];
+
+/* ---------- rendering (no need to edit below) ---------- */
+(function () {
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function initials(n) { var p = n.trim().split(/\s+/); return (p[0][0] + (p.length > 1 ? p[p.length - 1][0] : '')).toUpperCase(); }
+  function tocHTML(iss) {
+    return iss.articles.map(function (a) {
+      return '<li><a href="' + esc(iss.pdf) + '#page=' + a.page + '" target="_blank" rel="noopener"><span class="pg">' + String(a.page).padStart(2, '0') + '</span><span><b>' + esc(a.title) + '</b><small>' + (a.by ? 'By ' + esc(a.by) + ' · ' : '') + esc(a.sub) + '</small></span></a></li>';
+    }).join('');
+  }
+  var latest = ISSUES[0];
+  document.getElementById('home-toc').innerHTML = tocHTML(latest);
+
+  document.getElementById('issue-list').innerHTML = ISSUES.map(function (iss, i) {
+    return '<article class="issue"><a class="cover" href="' + esc(iss.pdf) + '" target="_blank" rel="noopener"><img src="' + esc(iss.cover) + '" alt="Cover of the ' + esc(iss.title) + ' issue" loading="lazy"></a>' +
+      '<div>' + (i === 0 ? '<span class="latest-pill">Latest</span>' : '') + '<h2>' + esc(iss.title) + '</h2><p class="meta">' + iss.articles.length + ' articles</p>' +
+      '<ul class="toc">' + tocHTML(iss) + '</ul><a class="btn blue" href="' + esc(iss.pdf) + '" target="_blank" rel="noopener">Read the full issue ↗</a></div></article>';
+  }).join('');
+
+  document.getElementById('eics').innerHTML = EICS.map(function (n) {
+    return '<div class="eic"><span class="avatar">' + initials(n) + '</span><div><span class="role">Editor-in-Chief</span><h3>' + esc(n) + '</h3></div></div>';
+  }).join('');
+  function personHTML(n, role) { return '<div class="person"><span class="avatar">' + initials(n) + '</span><div><h3>' + esc(n) + '</h3><p>' + role + '</p></div></div>'; }
+  document.getElementById('editors').innerHTML = EDITORS.map(function (n) { return personHTML(n, 'Editor'); }).join('');
+  document.getElementById('writers').innerHTML = WRITERS.map(function (n) { return personHTML(n, 'Writer'); }).join('');
+
+  /* Blog: real posts if any, otherwise articles from the issues */
+  var items = POSTS.length ? POSTS.map(function (p) {
+    return { title: p.title, sub: p.summary, tag: p.tag, from: [p.author, p.date].filter(Boolean).join(' · '), link: p.link, img: p.image || 'img/skull.svg', issue: 'Blog' };
+  }) : [];
+  if (!items.length) ISSUES.forEach(function (iss) {
+    iss.articles.forEach(function (a) { items.push({ title: a.title, sub: a.sub, tag: a.tag, from: (a.by ? 'By ' + a.by + ' · ' : '') + iss.title + ' issue', link: iss.pdf + '#page=' + a.page, img: 'img/pages/' + iss.id + '-' + a.page + '.jpg', issue: iss.title }); });
+  });
+  var groups = ['All'].concat(items.map(function (x) { return x.issue; }).filter(function (v, i, a) { return a.indexOf(v) === i; }));
+  var filters = document.getElementById('filters');
+  filters.innerHTML = groups.length > 2 ? groups.map(function (g, i) { return '<button type="button" id="f-' + i + '" data-g="' + esc(g) + '" aria-pressed="' + (i === 0) + '">' + esc(g) + '</button>'; }).join('') : '';
+  function renderPosts(g) {
+    document.getElementById('posts').innerHTML = items.filter(function (x) { return g === 'All' || x.issue === g; }).map(function (x) {
+      return '<a class="post" href="' + esc(x.link) + '" target="_blank" rel="noopener"><div class="thumb"><img src="' + esc(x.img) + '" alt="" loading="lazy"></div><div class="body"><span class="tag">' + esc(x.tag) + '</span><h3>' + esc(x.title) + '</h3><p>' + esc(x.sub) + '</p><span class="from">' + esc(x.from) + '</span></div></a>';
+    }).join('');
+  }
+  filters.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    filters.querySelectorAll('button').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+    renderPosts(b.getAttribute('data-g'));
+  });
+  renderPosts('All');
+})();
+
+/* ---------- tabs ---------- */
+(function () {
+  var views = document.querySelectorAll('.view');
+  var tabs = document.querySelectorAll('[data-tab]');
+  var names = Array.prototype.map.call(views, function (v) { return v.getAttribute('data-view'); });
+  function show() {
+    var name = (location.hash || '').replace('#', '');
+    if (names.indexOf(name) === -1) name = 'home';
+    views.forEach(function (v) { v.classList.toggle('active', v.getAttribute('data-view') === name); });
+    tabs.forEach(function (t) {
+      if (t.getAttribute('data-tab') === name) t.setAttribute('aria-current', 'page'); else t.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+    if (field) field.toggle(name === 'home');
+  }
+
+  /* Drifting scientific field on the home hero: fine DNA helices and skeletal molecules over a faint node network */
+  var field = (function () {
+    var c = document.getElementById('field');
+    if (!c || !c.getContext) return null;
+    var ctx = c.getContext('2d'), dots = [], items = [], w = 0, h = 0, raf = null, t = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+    /* skeletal formulas: vertices on a hex lattice (bond length 1), bonds as index pairs */
+    var R = Math.sqrt(3) / 2;
+    function ring(cx, cy) { var v = []; for (var i = 0; i < 6; i++) { var a = Math.PI / 6 + i * Math.PI / 3; v.push([cx + Math.cos(a), cy + Math.sin(a)]); } return v; }
+    function mol(kind) {
+      var v = [], b = [], dbl = [];
+      function addRing(cx, cy) { var o = v.length; ring(cx, cy).forEach(function (p) { v.push(p); }); for (var i = 0; i < 6; i++) b.push([o + i, o + (i + 1) % 6]); return o; }
+      if (kind === 0) { var o = addRing(0, 0); dbl = [[o, o + 1], [o + 2, o + 3], [o + 4, o + 5]]; v.push([R * 2, -1]); b.push([o, v.length - 1]); v.push([R * 2 + R, -.5]); b.push([v.length - 2, v.length - 1]); }
+      else if (kind === 1) { var a = addRing(0, 0), c2 = addRing(2 * R, 0); dbl = [[a + 1, a + 2], [c2 + 3, c2 + 4]]; }
+      else { var a1 = addRing(0, 0); dbl = [[a1, a1 + 1], [a1 + 3, a1 + 4]]; v.push([-R, -1.5]); b.push([a1 + 3 > 5 ? a1 : a1 + 2, v.length - 1]); v.push([0, 2]); b.push([a1 + 1, v.length - 1]); v.push([R, 2.5]); b.push([v.length - 2, v.length - 1]); }
+      return { v: v, b: b, d: dbl };
+    }
+    function size() {
+      w = c.offsetWidth; h = c.offsetHeight; c.width = w * dpr; c.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      dots = []; items = [];
+      var nd = Math.round(Math.min(46, w * h / 22000));
+      for (var i = 0; i < nd; i++) dots.push({ x: rnd(0, w), y: rnd(0, h), vx: rnd(-.15, .15), vy: rnd(-.15, .15), r: rnd(.5, 1.5) });
+      var ni = Math.round(Math.min(9, w * h / 110000)) + 3;
+      for (var k = 0; k < ni; k++) {
+        var z = rnd(.55, 1.1);
+        items.push({ type: k % 3 === 2 ? 'mol' : 'dna', m: mol(k % 3), x: rnd(0, w), y: rnd(0, h), vx: rnd(-.1, .1) * z, vy: rnd(-.08, .08) * z,
+          a: rnd(-.9, .9) + (k % 2 ? Math.PI / 2 : 0), va: rnd(-.0006, .0006), s: z, o: .12 + .2 * (z - .55) / .55, ph: rnd(0, 6), len: Math.round(rnd(16, 30)) });
+      }
+    }
+    function dna(it, ph) {
+      var n = it.len, gap = 6.5, amp = 11, o = it.o, L = n * gap;
+      ctx.lineWidth = .8;
+      for (var i = 0; i <= n; i++) {
+        var y = -L / 2 + i * gap, a = ph + i * .48, s1 = Math.sin(a), x1 = s1 * amp, x2 = -x1, front = Math.cos(a) > 0;
+        ctx.strokeStyle = 'rgba(141,182,247,' + o * .45 + ')';
+        ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y); ctx.stroke();
+        ctx.fillStyle = 'rgba(214,230,255,' + o * (front ? 1.6 : .7) + ')';
+        ctx.beginPath(); ctx.arc(x1, y, front ? 1.3 : .9, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(214,230,255,' + o * (front ? .7 : 1.6) + ')';
+        ctx.beginPath(); ctx.arc(x2, y, front ? .9 : 1.3, 0, 7); ctx.fill();
+      }
+    }
+    function molecule(it) {
+      var m = it.m, k = 21, o = it.o;
+      ctx.lineWidth = .9; ctx.strokeStyle = 'rgba(160,195,250,' + o * 1.4 + ')';
+      m.b.forEach(function (e) { var p = m.v[e[0]], q = m.v[e[1]]; ctx.beginPath(); ctx.moveTo(p[0] * k, p[1] * k); ctx.lineTo(q[0] * k, q[1] * k); ctx.stroke(); });
+      m.d.forEach(function (e) {
+        var p = m.v[e[0]], q = m.v[e[1]], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2, ix = -mx, iy = -my, l = Math.hypot(ix, iy) || 1, off = .2;
+        var ox = ix / l * off, oy = iy / l * off;
+        ctx.beginPath(); ctx.moveTo((p[0] * .82 + q[0] * .18 + ox) * k, (p[1] * .82 + q[1] * .18 + oy) * k); ctx.lineTo((q[0] * .82 + p[0] * .18 + ox) * k, (q[1] * .82 + p[1] * .18 + oy) * k); ctx.stroke();
+      });
+      ctx.fillStyle = 'rgba(214,230,255,' + o * 1.6 + ')';
+      m.v.forEach(function (p) { ctx.beginPath(); ctx.arc(p[0] * k, p[1] * k, 1.3, 0, 7); ctx.fill(); });
+    }
+    function draw() {
+      t += 1;
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < dots.length; i++) {
+        var p = dots[i];
+        if (!still) { p.x += p.vx; p.y += p.vy; if (p.x < 0 || p.x > w) p.vx *= -1; if (p.y < 0 || p.y > h) p.vy *= -1; }
+        for (var j = i + 1; j < dots.length; j++) {
+          var q = dots[j], dx = p.x - q.x, dy = p.y - q.y, d = dx * dx + dy * dy;
+          if (d < 15000) { ctx.strokeStyle = 'rgba(141,182,247,' + (0.14 * (1 - d / 15000)) + ')'; ctx.lineWidth = .8; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke(); }
+        }
+        ctx.fillStyle = 'rgba(200,220,255,.5)'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
+      }
+      for (var k = 0; k < items.length; k++) {
+        var it = items[k];
+        if (!still) {
+          it.x += it.vx; it.y += it.vy; it.a += it.va;
+          var m = 160; if (it.x < -m) it.x = w + m; if (it.x > w + m) it.x = -m; if (it.y < -m) it.y = h + m; if (it.y > h + m) it.y = -m;
+        }
+        ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.a); ctx.scale(it.s, it.s);
+        if (it.type === 'dna') dna(it, it.ph + (still ? 0 : t * .01)); else molecule(it);
+        ctx.restore();
+      }
+      if (!still) raf = requestAnimationFrame(draw);
+    }
+    window.addEventListener('resize', function () { size(); if (still) draw(); });
+    size();
+    return { toggle: function (on) { cancelAnimationFrame(raf); raf = null; if (on) { size(); draw(); } } };
+  })();
+
+  window.addEventListener('hashchange', show);
+  show();
+})();
+</script>
+</body>
+</html>
